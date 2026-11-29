@@ -9,16 +9,23 @@ import java.util.Map;
 
 interface UserApi {
 
+    String VALID_PASSWORD = "Abc123!@";
+    String OTHER_VALID_PASSWORD = "Xyz456!@";
+    String SPEAKERS_PATH = "/api/v1/speakers";
+    String COORDINATORS_PATH = "/api/v1/coordinators";
+    String LOGIN_PATH = "/api/v1/auth/login";
+    String USERS_PATH = "/api/v1/users";
+
     static Response registerSpeaker(Map<String, ?> body) {
-        return post("/api/speakers", body);
+        return post(SPEAKERS_PATH, body);
     }
 
     static Response registerCoordinator(Map<String, ?> body) {
-        return post("/api/coordinators", body);
+        return post(COORDINATORS_PATH, body);
     }
 
     static Response login(Map<String, ?> body) {
-        return post("/api/auth/login", body);
+        return post(LOGIN_PATH, body);
     }
 
     static Response post(String path, Map<String, ?> body) {
@@ -56,7 +63,7 @@ interface UserApi {
     static String loginSucceeding(String email, String password) {
         var response = login(loginBody(email, password));
         assertThat(response.statusCode()).isEqualTo(200);
-        return response.jsonPath().getString("token");
+        return response.jsonPath().getString("access_token");
     }
 
     static Map<String, Object> registrationBody(String name, String email, String password, String bio) {
@@ -95,6 +102,13 @@ interface UserApi {
         if (bio != null) {
             body.put("bio", bio);
         }
+        return body;
+    }
+
+    static Map<String, Object> explicitNullProfileUpdateBody() {
+        var body = new LinkedHashMap<String, Object>();
+        body.put("name", null);
+        body.put("bio", null);
         return body;
     }
 

@@ -12,8 +12,9 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import org.jboss.resteasy.reactive.RestResponse;
 
-@Path("/api/auth")
+@Path("/api/v1/auth")
 @Produces(MediaType.APPLICATION_JSON)
 public class AuthenticationResource {
 
@@ -25,7 +26,10 @@ public class AuthenticationResource {
     @PermitAll
     @Consumes(MediaType.APPLICATION_JSON)
     @UserRequirement({ Rn.R5_1, Rn.R5_2, Rn.R5_3, Rn.R5_4 })
-    public LoginResponse login(@Valid @NotNull LoginRequest request) {
-        return UserMapper.login(userLogin.login(request.email(), request.password()));
+    public RestResponse<LoginResponse> login(@Valid @NotNull LoginRequest request) {
+        return RestResponse.ResponseBuilder.ok(UserMapper.login(userLogin.login(request.email(), request.password())))
+                .header("Cache-Control", "no-store")
+                .header("Pragma", "no-cache")
+                .build();
     }
 }

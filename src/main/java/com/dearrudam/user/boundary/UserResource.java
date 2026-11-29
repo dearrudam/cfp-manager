@@ -18,7 +18,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 
-@Path("/api/users")
+@Path("/api/v1/users")
 @Produces(MediaType.APPLICATION_JSON)
 public class UserResource {
 
@@ -43,7 +43,7 @@ public class UserResource {
     @Path("/me")
     @Authenticated
     @Consumes(MediaType.APPLICATION_JSON)
-    @UserRequirement({ Rn.R7_1, Rn.R7_2, Rn.R7_3 })
+    @UserRequirement({ Rn.R7_1, Rn.R7_2, Rn.R7_3, Rn.R7_4 })
     public AccountResponse updateOwnProfile(@Valid @NotNull ProfileUpdateRequest request) {
         return UserMapper.account(ownProfile.update(jwt.getName(), request.name(), request.bio()));
     }

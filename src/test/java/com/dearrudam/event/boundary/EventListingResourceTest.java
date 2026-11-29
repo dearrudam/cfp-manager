@@ -40,8 +40,8 @@ class EventListingResourceTest {
     }
 
     void returnsEveryRegisteredEvent() {
-        var carol = EventApi.coordinatorToken("Carol", "carol@example.com", "secret");
-        var dan = EventApi.coordinatorToken("Dan", "dan@example.com", "secret");
+        var carol = EventApi.coordinatorToken("Carol", "carol@example.com", EventApi.VALID_PASSWORD);
+        var dan = EventApi.coordinatorToken("Dan", "dan@example.com", EventApi.VALID_PASSWORD);
         EventApi.createEventSucceeding(carol, "DevConf", "Developer conference", "2031-06-01T09:00:00Z", "2031-06-03T18:00:00Z");
         EventApi.createEventSucceeding(dan, "JavaSummit", "Java conference", "2031-09-10T09:00:00Z", "2031-09-12T18:00:00Z");
 
@@ -52,7 +52,7 @@ class EventListingResourceTest {
     }
 
     void ordersByScheduledStart() {
-        var token = EventApi.coordinatorToken("Carol", "carol@example.com", "secret");
+        var token = EventApi.coordinatorToken("Carol", "carol@example.com", EventApi.VALID_PASSWORD);
         EventApi.createEventSucceeding(token, "Alpha", "Starts last", "2031-09-01T09:00:00Z", "2031-09-03T18:00:00Z");
         EventApi.createEventSucceeding(token, "Charlie", "Starts first", "2031-06-01T09:00:00Z", "2031-06-03T18:00:00Z");
         EventApi.createEventSucceeding(token, "Bravo", "Starts in the middle", "2031-07-01T09:00:00Z", "2031-07-03T18:00:00Z");
@@ -64,7 +64,7 @@ class EventListingResourceTest {
     }
 
     void servesListingWithoutAuthentication() {
-        var token = EventApi.coordinatorToken("Carol", "carol@example.com", "secret");
+        var token = EventApi.coordinatorToken("Carol", "carol@example.com", EventApi.VALID_PASSWORD);
         EventApi.createEventSucceeding(token, "DevConf", "Developer conference", "2031-06-01T09:00:00Z", "2031-06-03T18:00:00Z");
 
         var response = EventApi.listEvents();

@@ -47,8 +47,8 @@ class EventCreationResourceTest {
     }
 
     void createsEventOwnedByCaller() {
-        var coordinatorId = EventApi.registerCoordinatorSucceeding("Carol", "carol@example.com", "secret");
-        var token = EventApi.loginSucceeding("carol@example.com", "secret");
+        var coordinatorId = EventApi.registerCoordinatorSucceeding("Carol", "carol@example.com", EventApi.VALID_PASSWORD);
+        var token = EventApi.loginSucceeding("carol@example.com", EventApi.VALID_PASSWORD);
 
         var response = EventApi.createEvent(EventApi.eventBody("DevConf", "Developer conference", START, END), token);
 
@@ -66,7 +66,7 @@ class EventCreationResourceTest {
     }
 
     void rejectsEndNotAfterStart() {
-        var token = EventApi.coordinatorToken("Carol", "carol@example.com", "secret");
+        var token = EventApi.coordinatorToken("Carol", "carol@example.com", EventApi.VALID_PASSWORD);
 
         var endBeforeStart = EventApi.createEvent(EventApi.eventBody("DevConf", "Developer conference", END, START), token);
         var endEqualToStart = EventApi.createEvent(EventApi.eventBody("JavaSummit", "Java conference", START, START), token);
@@ -83,7 +83,7 @@ class EventCreationResourceTest {
     }
 
     void rejectsInvalidInput() {
-        var token = EventApi.coordinatorToken("Carol", "carol@example.com", "secret");
+        var token = EventApi.coordinatorToken("Carol", "carol@example.com", EventApi.VALID_PASSWORD);
 
         assertValidationError(EventApi.eventBody("   ", "Developer conference", START, END), token, "name");
         assertValidationError(EventApi.eventBody("DevConf", "  ", START, END), token, "description");
@@ -93,7 +93,7 @@ class EventCreationResourceTest {
     }
 
     void rejectsCallersThatAreNotCoordinators() {
-        var speaker = EventApi.speakerToken("Alice", "alice@example.com", "secret");
+        var speaker = EventApi.speakerToken("Alice", "alice@example.com", EventApi.VALID_PASSWORD);
         var body = EventApi.eventBody("DevConf", "Developer conference", START, END);
 
         var anonymous = EventApi.createEvent(body);

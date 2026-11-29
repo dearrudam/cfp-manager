@@ -41,23 +41,23 @@ class SpeakerDirectoryResourceTest {
     }
 
     void returnsEverySpeaker() {
-        UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", "secret", null);
-        UserApi.registerSpeakerSucceeding("Bob", "bob@example.com", "secret", null);
-        UserApi.registerCoordinatorSucceeding("Carol", "carol@example.com", "secret", null);
+        UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", UserApi.VALID_PASSWORD, null);
+        UserApi.registerSpeakerSucceeding("Bob", "bob@example.com", UserApi.VALID_PASSWORD, null);
+        UserApi.registerCoordinatorSucceeding("Carol", "carol@example.com", UserApi.VALID_PASSWORD, null);
 
-        var response = UserApi.get("/api/speakers");
+        var response = UserApi.get(UserApi.SPEAKERS_PATH);
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.jsonPath().getList("name", String.class)).containsExactlyInAnyOrder("Alice", "Bob");
     }
 
     void excludesOnlyTheAuthenticatedCaller() {
-        UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", "secret", null);
-        UserApi.registerSpeakerSucceeding("Bob", "bob@example.com", "secret", null);
-        var token = UserApi.loginSucceeding("alice@example.com", "secret");
+        UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", UserApi.VALID_PASSWORD, null);
+        UserApi.registerSpeakerSucceeding("Bob", "bob@example.com", UserApi.VALID_PASSWORD, null);
+        var token = UserApi.loginSucceeding("alice@example.com", UserApi.VALID_PASSWORD);
 
-        var authenticated = UserApi.get("/api/speakers", token);
-        var anonymous = UserApi.get("/api/speakers");
+        var authenticated = UserApi.get(UserApi.SPEAKERS_PATH, token);
+        var anonymous = UserApi.get(UserApi.SPEAKERS_PATH);
 
         assertThat(authenticated.statusCode()).isEqualTo(200);
         assertThat(authenticated.jsonPath().getList("name", String.class)).containsExactly("Bob");
@@ -65,9 +65,9 @@ class SpeakerDirectoryResourceTest {
     }
 
     void exposesOnlyPublicIdentityFields() {
-        UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", "secret", "Speaker bio");
+        UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", UserApi.VALID_PASSWORD, "Speaker bio");
 
-        var response = UserApi.get("/api/speakers");
+        var response = UserApi.get(UserApi.SPEAKERS_PATH);
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.jsonPath().getMap("[0]").keySet()).containsExactlyInAnyOrder("id", "name");
@@ -75,11 +75,11 @@ class SpeakerDirectoryResourceTest {
     }
 
     void ordersByDisplayName() {
-        UserApi.registerSpeakerSucceeding("Charlie", "charlie@example.com", "secret", null);
-        UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", "secret", null);
-        UserApi.registerSpeakerSucceeding("Bob", "bob@example.com", "secret", null);
+        UserApi.registerSpeakerSucceeding("Charlie", "charlie@example.com", UserApi.VALID_PASSWORD, null);
+        UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", UserApi.VALID_PASSWORD, null);
+        UserApi.registerSpeakerSucceeding("Bob", "bob@example.com", UserApi.VALID_PASSWORD, null);
 
-        var response = UserApi.get("/api/speakers");
+        var response = UserApi.get(UserApi.SPEAKERS_PATH);
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.jsonPath().getList("name", String.class)).containsExactly("Alice", "Bob", "Charlie");

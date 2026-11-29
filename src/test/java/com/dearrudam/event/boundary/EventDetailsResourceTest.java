@@ -40,8 +40,8 @@ class EventDetailsResourceTest {
     }
 
     void returnsEventWithOwnerIdentity() {
-        var coordinatorId = EventApi.registerCoordinatorSucceeding("Carol", "carol@example.com", "secret");
-        var token = EventApi.loginSucceeding("carol@example.com", "secret");
+        var coordinatorId = EventApi.registerCoordinatorSucceeding("Carol", "carol@example.com", EventApi.VALID_PASSWORD);
+        var token = EventApi.loginSucceeding("carol@example.com", EventApi.VALID_PASSWORD);
         var eventId = EventApi.createEventSucceeding(
                 token, "DevConf", "Developer conference", "2031-06-01T09:00:00Z", "2031-06-03T18:00:00Z");
 
@@ -67,7 +67,7 @@ class EventDetailsResourceTest {
     }
 
     void servesReadsWithoutAuthentication() {
-        var token = EventApi.coordinatorToken("Carol", "carol@example.com", "secret");
+        var token = EventApi.coordinatorToken("Carol", "carol@example.com", EventApi.VALID_PASSWORD);
         var eventId = EventApi.createEventSucceeding(
                 token, "DevConf", "Developer conference", "2031-06-01T09:00:00Z", "2031-06-03T18:00:00Z");
 

@@ -37,10 +37,10 @@ class OwnProfileResourceTest {
     }
 
     void returnsAuthenticatedProfile() {
-        var id = UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", "secret", "Speaker bio");
-        var token = UserApi.loginSucceeding("alice@example.com", "secret");
+        var id = UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", UserApi.VALID_PASSWORD, "Speaker bio");
+        var token = UserApi.loginSucceeding("alice@example.com", UserApi.VALID_PASSWORD);
 
-        var response = UserApi.get("/api/users/me", token);
+        var response = UserApi.get(UserApi.USERS_PATH + "/me", token);
 
         assertThat(response.statusCode()).isEqualTo(200);
         var json = response.jsonPath();
@@ -49,13 +49,13 @@ class OwnProfileResourceTest {
         assertThat(json.getString("email")).isEqualTo("alice@example.com");
         assertThat(json.getList("roles", String.class)).containsExactly("SPEAKER");
         assertThat(json.getString("bio")).isEqualTo("Speaker bio");
-        assertThat(json.getString("createdAt")).isNotBlank();
+        assertThat(json.getMap("$").keySet()).containsExactlyInAnyOrder("id", "name", "email", "roles", "bio");
         assertThat(response.body().asString()).doesNotContain("password", "passwordHash");
     }
 
     void rejectsMissingAndInvalidTokens() {
-        var missing = UserApi.get("/api/users/me");
-        var invalid = UserApi.get("/api/users/me", "invalid-token");
+        var missing = UserApi.get(UserApi.USERS_PATH + "/me");
+        var invalid = UserApi.get(UserApi.USERS_PATH + "/me", "invalid-token");
 
         assertThat(missing.statusCode()).isEqualTo(401);
         assertThat(missing.jsonPath().getString("error")).isEqualTo("unauthorized");

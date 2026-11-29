@@ -41,23 +41,23 @@ class CoordinatorDirectoryResourceTest {
     }
 
     void returnsEveryCoordinator() {
-        UserApi.registerCoordinatorSucceeding("Carol", "carol@example.com", "secret", null);
-        UserApi.registerCoordinatorSucceeding("Daniel", "daniel@example.com", "secret", null);
-        UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", "secret", null);
+        UserApi.registerCoordinatorSucceeding("Carol", "carol@example.com", UserApi.VALID_PASSWORD, null);
+        UserApi.registerCoordinatorSucceeding("Daniel", "daniel@example.com", UserApi.VALID_PASSWORD, null);
+        UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", UserApi.VALID_PASSWORD, null);
 
-        var response = UserApi.get("/api/coordinators");
+        var response = UserApi.get(UserApi.COORDINATORS_PATH);
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.jsonPath().getList("name", String.class)).containsExactlyInAnyOrder("Carol", "Daniel");
     }
 
     void excludesOnlyTheAuthenticatedCaller() {
-        UserApi.registerCoordinatorSucceeding("Carol", "carol@example.com", "secret", null);
-        UserApi.registerCoordinatorSucceeding("Daniel", "daniel@example.com", "secret", null);
-        var token = UserApi.loginSucceeding("carol@example.com", "secret");
+        UserApi.registerCoordinatorSucceeding("Carol", "carol@example.com", UserApi.VALID_PASSWORD, null);
+        UserApi.registerCoordinatorSucceeding("Daniel", "daniel@example.com", UserApi.VALID_PASSWORD, null);
+        var token = UserApi.loginSucceeding("carol@example.com", UserApi.VALID_PASSWORD);
 
-        var authenticated = UserApi.get("/api/coordinators", token);
-        var anonymous = UserApi.get("/api/coordinators");
+        var authenticated = UserApi.get(UserApi.COORDINATORS_PATH, token);
+        var anonymous = UserApi.get(UserApi.COORDINATORS_PATH);
 
         assertThat(authenticated.statusCode()).isEqualTo(200);
         assertThat(authenticated.jsonPath().getList("name", String.class)).containsExactly("Daniel");
@@ -65,9 +65,9 @@ class CoordinatorDirectoryResourceTest {
     }
 
     void exposesOnlyPublicIdentityFields() {
-        UserApi.registerCoordinatorSucceeding("Carol", "carol@example.com", "secret", null);
+        UserApi.registerCoordinatorSucceeding("Carol", "carol@example.com", UserApi.VALID_PASSWORD, null);
 
-        var response = UserApi.get("/api/coordinators");
+        var response = UserApi.get(UserApi.COORDINATORS_PATH);
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.jsonPath().getMap("[0]").keySet()).containsExactlyInAnyOrder("id", "name");
@@ -75,11 +75,11 @@ class CoordinatorDirectoryResourceTest {
     }
 
     void ordersByDisplayName() {
-        UserApi.registerCoordinatorSucceeding("Charlie", "charlie@example.com", "secret", null);
-        UserApi.registerCoordinatorSucceeding("Alice", "alice@example.com", "secret", null);
-        UserApi.registerCoordinatorSucceeding("Bob", "bob@example.com", "secret", null);
+        UserApi.registerCoordinatorSucceeding("Charlie", "charlie@example.com", UserApi.VALID_PASSWORD, null);
+        UserApi.registerCoordinatorSucceeding("Alice", "alice@example.com", UserApi.VALID_PASSWORD, null);
+        UserApi.registerCoordinatorSucceeding("Bob", "bob@example.com", UserApi.VALID_PASSWORD, null);
 
-        var response = UserApi.get("/api/coordinators");
+        var response = UserApi.get(UserApi.COORDINATORS_PATH);
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.jsonPath().getList("name", String.class)).containsExactly("Alice", "Bob", "Charlie");

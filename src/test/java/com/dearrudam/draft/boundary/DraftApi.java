@@ -10,7 +10,7 @@ import java.util.Map;
 
 interface DraftApi {
 
-    String PASSWORD = "secret";
+    String PASSWORD = "Abc123!@";
 
     static Response listDrafts(String token) {
         return get("/api/drafts", token);
@@ -74,21 +74,21 @@ interface DraftApi {
     }
 
     static long registerSpeakerSucceeding(String name, String email, String password, String bio) {
-        var response = post("/api/speakers", registrationBody(name, email, password, bio), null);
+        var response = post("/api/v1/speakers", registrationBody(name, email, password, bio), null);
         assertThat(response.statusCode()).isIn(200, 201);
         return response.jsonPath().getLong("id");
     }
 
     static long registerCoordinatorSucceeding(String name, String email, String password, String bio) {
-        var response = post("/api/coordinators", registrationBody(name, email, password, bio), null);
+        var response = post("/api/v1/coordinators", registrationBody(name, email, password, bio), null);
         assertThat(response.statusCode()).isIn(200, 201);
         return response.jsonPath().getLong("id");
     }
 
     static String loginSucceeding(String email, String password) {
-        var response = post("/api/auth/login", loginBody(email, password), null);
+        var response = post("/api/v1/auth/login", loginBody(email, password), null);
         assertThat(response.statusCode()).isEqualTo(200);
-        return response.jsonPath().getString("token");
+        return response.jsonPath().getString("access_token");
     }
 
     static Map<String, Object> draftBody(String title, String abstractText, String level, Integer durationMinutes) {

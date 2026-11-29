@@ -41,9 +41,9 @@ class PublicProfileResourceTest {
     }
 
     void returnsPublicProfileWithoutEmail() {
-        var id = UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", "secret", "Speaker bio");
+        var id = UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", UserApi.VALID_PASSWORD, "Speaker bio");
 
-        var response = UserApi.get("/api/users/" + id);
+        var response = UserApi.get(UserApi.USERS_PATH + "/" + id);
 
         assertThat(response.statusCode()).isEqualTo(200);
         var json = response.jsonPath();
@@ -55,9 +55,9 @@ class PublicProfileResourceTest {
     }
 
     void omitsBioWhenAbsent() {
-        var id = UserApi.registerCoordinatorSucceeding("Carol", "carol@example.com", "secret", null);
+        var id = UserApi.registerCoordinatorSucceeding("Carol", "carol@example.com", UserApi.VALID_PASSWORD, null);
 
-        var response = UserApi.get("/api/users/" + id);
+        var response = UserApi.get(UserApi.USERS_PATH + "/" + id);
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.body().asString()).doesNotContain("\"bio\"");
@@ -65,16 +65,16 @@ class PublicProfileResourceTest {
     }
 
     void rejectsUnknownUserIds() {
-        var response = UserApi.get("/api/users/999");
+        var response = UserApi.get(UserApi.USERS_PATH + "/999");
 
         assertThat(response.statusCode()).isEqualTo(404);
         assertThat(response.jsonPath().getString("error")).isEqualTo("user not found");
     }
 
     void servesProfilesWithoutAuthentication() {
-        var id = UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", "secret", null);
+        var id = UserApi.registerSpeakerSucceeding("Alice", "alice@example.com", UserApi.VALID_PASSWORD, null);
 
-        var response = UserApi.get("/api/users/" + id);
+        var response = UserApi.get(UserApi.USERS_PATH + "/" + id);
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.jsonPath().getLong("id")).isEqualTo(id);

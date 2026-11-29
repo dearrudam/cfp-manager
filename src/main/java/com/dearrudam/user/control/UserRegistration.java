@@ -3,7 +3,6 @@ package com.dearrudam.user.control;
 import com.dearrudam.user.entity.Role;
 import com.dearrudam.user.entity.User;
 import com.dearrudam.user.entity.UserRepository;
-import io.quarkus.elytron.security.common.BcryptUtil;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -35,8 +34,11 @@ public class UserRegistration {
     }
 
     RegistrationOutcome addRole(User user, String name, String password, String bio, Role role) {
-        if (!BcryptUtil.matches(password, user.passwordHash)) {
+        if (!PasswordHashing.matches(password, user.passwordHash)) {
             throw new InvalidCredentialsException();
+        }
+        if (PasswordHashing.requiresUpgrade(user.passwordHash)) {
+            user.passwordHash = PasswordHashing.hash(password);
         }
         user.name = name;
         if (bio != null) {
@@ -50,7 +52,7 @@ public class UserRegistration {
         var user = new User();
         user.name = name;
         user.email = email;
-        user.passwordHash = BcryptUtil.bcryptHash(password);
+        user.passwordHash = PasswordHashing.hash(password);
         user.bio = bio;
         user.createdAt = Instant.now();
         user.roles.add(role);

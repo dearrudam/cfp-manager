@@ -8,7 +8,7 @@ import java.util.List;
 interface UserMapper {
 
     static AccountResponse account(User user) {
-        return new AccountResponse(user.id, user.name, user.email, roles(user), user.bio, user.createdAt);
+        return new AccountResponse(user.id, user.name, user.email, roles(user), user.bio);
     }
 
     static UserSummaryResponse summary(User user) {

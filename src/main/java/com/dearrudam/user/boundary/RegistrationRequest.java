@@ -9,8 +9,8 @@ import jakarta.validation.constraints.Size;
 public record RegistrationRequest(
         @NotBlank @Size(max = 255) String name,
         @NotBlank @Email @Size(max = 255) String email,
-        @NotBlank String password,
-        @Pattern(regexp = InputPatterns.NON_BLANK_WHEN_PRESENT, message = "must not be blank") String bio) {
+        @NotBlank @Size(max = 128) @PasswordComplexity String password,
+        @Pattern(regexp = InputPatterns.NON_BLANK_WHEN_PRESENT, message = "must not be blank") @Size(max = 1000) String bio) {
 
     public RegistrationRequest {
         if (email != null) {

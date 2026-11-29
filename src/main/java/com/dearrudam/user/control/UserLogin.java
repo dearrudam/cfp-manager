@@ -3,10 +3,10 @@ package com.dearrudam.user.control;
 import com.dearrudam.user.entity.Role;
 import com.dearrudam.user.entity.User;
 import com.dearrudam.user.entity.UserRepository;
-import io.quarkus.elytron.security.common.BcryptUtil;
 import io.smallrye.jwt.build.Jwt;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import java.time.Duration;
 import java.util.stream.Collectors;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -23,12 +23,16 @@ public class UserLogin {
     @ConfigProperty(name = "jwt.token-ttl-seconds")
     long tokenTtlSeconds;
 
+    @Transactional
     public IssuedToken login(String email, String password) {
         var normalizedEmail = EmailNormalization.normalize(email);
-        return users.findByEmail(normalizedEmail)
-                .filter(user -> BcryptUtil.matches(password, user.passwordHash))
-                .map(this::issueToken)
+        var user = users.findByEmail(normalizedEmail)
+                .filter(account -> PasswordHashing.matches(password, account.passwordHash))
                 .orElseThrow(InvalidCredentialsException::new);
+        if (PasswordHashing.requiresUpgrade(user.passwordHash)) {
+            user.passwordHash = PasswordHashing.hash(password);
+        }
+        return issueToken(user);
     }
 
     IssuedToken issueToken(User user) {

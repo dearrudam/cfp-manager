@@ -9,6 +9,8 @@ import java.util.Map;
 
 interface EventApi {
 
+    String VALID_PASSWORD = "Abc123!@";
+
     static Response createEvent(Map<String, ?> body) {
         return post("/api/events", body);
     }
@@ -54,21 +56,21 @@ interface EventApi {
     }
 
     static long registerCoordinatorSucceeding(String name, String email, String password) {
-        var response = post("/api/coordinators", registrationBody(name, email, password));
+        var response = post("/api/v1/coordinators", registrationBody(name, email, password));
         assertThat(response.statusCode()).isIn(200, 201);
         return response.jsonPath().getLong("id");
     }
 
     static long registerSpeakerSucceeding(String name, String email, String password) {
-        var response = post("/api/speakers", registrationBody(name, email, password));
+        var response = post("/api/v1/speakers", registrationBody(name, email, password));
         assertThat(response.statusCode()).isIn(200, 201);
         return response.jsonPath().getLong("id");
     }
 
     static String loginSucceeding(String email, String password) {
-        var response = post("/api/auth/login", loginBody(email, password));
+        var response = post("/api/v1/auth/login", loginBody(email, password));
         assertThat(response.statusCode()).isEqualTo(200);
-        return response.jsonPath().getString("token");
+        return response.jsonPath().getString("access_token");
     }
 
     static Map<String, Object> eventBody(String name, String description, String startAt, String endAt) {

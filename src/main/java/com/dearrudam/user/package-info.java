@@ -4,8 +4,8 @@
 /// ## Boundary
 /// - `register-speaker` — create a speaker account from name, email, password, and optional bio, or add the speaker role to an existing account
 /// - `register-coordinator` — create a coordinator account from name, email, password, and optional bio, or add the coordinator role to an existing account
-/// - `list-speakers` — list the users holding the speaker role
-/// - `list-coordinators` — list the users holding the coordinator role
+/// - `list-speakers` — list a page of users holding the speaker role
+/// - `list-coordinators` — list a page of users holding the coordinator role
 /// - `login` — exchange email and password credentials for a bearer token
 /// - `get-own-profile` — return the authenticated caller's profile
 /// - `update-own-profile` — update the caller's name and bio
@@ -32,16 +32,22 @@
 /// - R2.7 — If bio is provided and non-null but blank or longer than 1000 characters, then the capability shall reject the registration as a validation error identifying `bio` (400).
 ///
 /// ### R3 List speakers
-/// - R3.1 — The capability shall return every user holding the speaker role (200).
-/// - R3.2 — When the caller is authenticated, the capability shall exclude the caller from the listing; when anonymous, it shall include every matching user.
+/// - R3.1 — When a speaker listing is requested, the capability shall return the requested page of users holding the speaker role (200).
+/// - R3.2 — When the caller is authenticated, the capability shall exclude the caller before paginating the listing; when anonymous, it shall paginate every matching user.
 /// - R3.3 — The capability shall expose only each listed user's identity and display name.
 /// - R3.4 — The capability shall order the listing by display name.
+/// - R3.5 — When `page` is omitted, blank, non-numeric, or not a positive integer, the capability shall use page 1; when `size` is omitted, blank, non-numeric, or not a positive integer, the capability shall use page size 10.
+/// - R3.6 — The capability shall respond with the page items, effective page number, effective page size, total item count, and total page count, calculating totals after caller exclusion and reporting zero total pages for an empty listing.
+/// - R3.7 — If the effective page number exceeds the last page, then the capability shall respond with empty items and the effective page number (200).
 ///
 /// ### R4 List coordinators
-/// - R4.1 — The capability shall return every user holding the coordinator role (200).
-/// - R4.2 — When the caller is authenticated, the capability shall exclude the caller from the listing; when anonymous, it shall include every matching user.
+/// - R4.1 — When a coordinator listing is requested, the capability shall return the requested page of users holding the coordinator role (200).
+/// - R4.2 — When the caller is authenticated, the capability shall exclude the caller before paginating the listing; when anonymous, it shall paginate every matching user.
 /// - R4.3 — The capability shall expose only each listed user's identity and display name.
 /// - R4.4 — The capability shall order the listing by display name.
+/// - R4.5 — When `page` is omitted, blank, non-numeric, or not a positive integer, the capability shall use page 1; when `size` is omitted, blank, non-numeric, or not a positive integer, the capability shall use page size 10.
+/// - R4.6 — The capability shall respond with the page items, effective page number, effective page size, total item count, and total page count, calculating totals after caller exclusion and reporting zero total pages for an empty listing.
+/// - R4.7 — If the effective page number exceeds the last page, then the capability shall respond with empty items and the effective page number (200).
 ///
 /// ### R5 Login
 /// - R5.1 — When valid email and password credentials are submitted, the capability shall respond with an OAuth 2.0 token response containing `access_token`, `token_type` with value `Bearer`, and `expires_in` with the token lifetime in seconds (200).
@@ -71,6 +77,7 @@
 /// - `Account` — `{ id, name, email, roles, bio? }`
 /// - `PublicProfile` — `{ id, name, roles, bio? }`
 /// - `UserSummary` — `{ id, name }`
+/// - `UserSummaryPage` — `{ items, page, size, totalItems, totalPages }`, where `items` is `UserSummary[]` and `page` is 1-based
 /// - `RegistrationRequest` — `{ name, email, password, bio? }`
 /// - `LoginRequest` — `{ email, password }`
 /// - `OAuth2TokenResponse` — OAuth 2.0 token response `{ access_token, token_type, expires_in }`; `refresh_token` and `scope` are omitted because refresh tokens and scopes are out of scope
@@ -86,9 +93,11 @@
 ///   - success: `201 Account` for a new account; `200 Account` when adding the coordinator role
 ///   - errors: `400`, `401`
 /// - `list-speakers` → `GET {apiBase}/speakers`
-///   - success: `200 UserSummary[]`
+///   - query: optional `page` (default `1`) and `size` (default `10`)
+///   - success: `200 UserSummaryPage`
 /// - `list-coordinators` → `GET {apiBase}/coordinators`
-///   - success: `200 UserSummary[]`
+///   - query: optional `page` (default `1`) and `size` (default `10`)
+///   - success: `200 UserSummaryPage`
 /// - `login` → `POST {apiBase}/auth/login`
 ///   - request: `LoginRequest`
 ///   - success: `200 OAuth2TokenResponse` with headers `Cache-Control: no-store` and `Pragma: no-cache`

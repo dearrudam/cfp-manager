@@ -2,7 +2,7 @@
 /// > Speaker-owned talk drafts: private outlines polished before submission.
 ///
 /// ## Boundary
-/// - `list-drafts` — list the caller's drafts
+/// - `list-drafts` — list a page of the caller's drafts
 /// - `create-draft` — create a draft for the caller from title, abstract, level, and duration in minutes
 /// - `get-draft` — return one of the caller's drafts
 /// - `update-draft` — update title, abstract, level, or duration in minutes of the caller's draft
@@ -11,8 +11,11 @@
 /// ## Requirements
 ///
 /// ### R1 List drafts
-/// - R1.1 — The capability shall return only the caller's drafts, each represented by `id`, `title`, `abstract`, `level`, and `durationMinutes` (200).
-/// - R1.2 — The capability shall order the listing with the most recently created draft first.
+/// - R1.1 — When the caller's drafts are listed, the capability shall return the requested page containing only the caller's drafts, each represented by `id`, `title`, `abstract`, `level`, and `durationMinutes` (200).
+/// - R1.2 — The capability shall order the listing with the most recently created draft first before paginating it.
+/// - R1.3 — When `page` is omitted, blank, non-numeric, or not a positive integer, the capability shall use page 1; when `size` is omitted, blank, non-numeric, or not a positive integer, the capability shall use page size 10.
+/// - R1.4 — The capability shall respond with the page items, effective page number, effective page size, total item count, and total page count, calculating totals only over the caller's drafts and reporting zero total pages for an empty listing.
+/// - R1.5 — If the effective page number exceeds the last page, then the capability shall respond with empty items and the effective page number (200).
 ///
 /// ### R2 Create a draft
 /// - R2.1 — When a speaker submits a non-blank title of at most 255 characters, a non-blank abstract, a level of `BEGINNER`, `INTERMEDIATE`, or `ADVANCED`, and an integer duration of at least 1 minute, the capability shall store the draft owned by the caller and respond as created (201) with `id`, `title`, `abstract`, `level`, and `durationMinutes`.
@@ -42,12 +45,14 @@
 ///
 /// ### Representations
 /// - `Draft` — `{ id, title, abstract, level, durationMinutes }`
+/// - `DraftPage` — `{ items, page, size, totalItems, totalPages }`, where `items` is `Draft[]` and `page` is 1-based
 /// - `DraftCreateRequest` — `{ title, abstract, level, durationMinutes }`
 /// - `DraftUpdateRequest` — `{ title?, abstract?, level?, durationMinutes? }`; explicit null means omitted
 ///
 /// ### Operations
 /// - `list-drafts` → `GET {apiBase}/drafts`
-///   - success: `200 Draft[]`
+///   - query: optional `page` (default `1`) and `size` (default `10`)
+///   - success: `200 DraftPage`
 ///   - errors: `401`, `403`
 /// - `create-draft` → `POST {apiBase}/drafts`
 ///   - request: `DraftCreateRequest`

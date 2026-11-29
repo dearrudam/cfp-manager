@@ -3,7 +3,7 @@
 ///
 /// ## Boundary
 /// - `create-proposal` — submit a proposal with title, abstract, level, and duration in minutes to an event's open CFP
-/// - `list-my-proposals` — list the caller's proposals
+/// - `list-my-proposals` — list a page of the caller's proposals
 /// - `get-proposal` — return a proposal by id
 /// - `update-proposal` — replace a proposal's title, abstract, level, and duration in minutes
 /// - `add-co-speaker` — add a co-speaker to a proposal by user id
@@ -19,9 +19,12 @@
 /// - R1.6 — If `saveAsDraft` is omitted or false, then the capability shall not keep a draft copy.
 ///
 /// ### R2 List my proposals
-/// - R2.1 — The capability shall return only the caller's proposals using the proposal representation (200).
+/// - R2.1 — When the caller's proposals are listed, the capability shall return the requested page containing only the caller's proposals using the proposal representation (200).
 /// - R2.2 — If the caller is not an authenticated speaker, then the capability shall reject the request.
-/// - R2.3 — The capability shall order the listing with the most recently created proposal first.
+/// - R2.3 — The capability shall order the listing with the most recently created proposal first before paginating it.
+/// - R2.4 — When `page` is omitted, blank, non-numeric, or not a positive integer, the capability shall use page 1; when `size` is omitted, blank, non-numeric, or not a positive integer, the capability shall use page size 10.
+/// - R2.5 — The capability shall respond with the page items, effective page number, effective page size, total item count, and total page count, calculating totals only over the caller's proposals and reporting zero total pages for an empty listing.
+/// - R2.6 — If the effective page number exceeds the last page, then the capability shall respond with empty items and the effective page number (200).
 ///
 /// ### R3 Get a proposal
 /// - R3.1 — While the proposal exists, the capability shall return the proposal representation to any authenticated caller (200).
@@ -55,6 +58,7 @@
 /// ### Representations
 /// - `UserReference` — `{ id, name }`
 /// - `Proposal` — `{ id, title, abstract, level, durationMinutes, status, cfpId, eventId, owner, speakers, draftId? }`, where `owner` is a `UserReference` and `speakers` is a `UserReference[]`
+/// - `ProposalPage` — `{ items, page, size, totalItems, totalPages }`, where `items` is `Proposal[]` and `page` is 1-based
 /// - `ProposalCreateRequest` — `{ eventId, title, abstract, level, durationMinutes, saveAsDraft? }`
 /// - `ProposalUpdateRequest` — `{ title, abstract, level, durationMinutes }`
 /// - `CoSpeakerAddRequest` — `{ userId }`
@@ -65,7 +69,8 @@
 ///   - success: `201 Proposal`
 ///   - errors: `400`, `401`, `403`, `404`, `409`
 /// - `list-my-proposals` → `GET {apiBase}/proposals/mine`
-///   - success: `200 Proposal[]`
+///   - query: optional `page` (default `1`) and `size` (default `10`)
+///   - success: `200 ProposalPage`
 ///   - errors: `401`, `403`
 /// - `get-proposal` → `GET {apiBase}/proposals/{id}`
 ///   - success: `200 Proposal`

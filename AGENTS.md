@@ -22,13 +22,7 @@ Dev/test use Quarkus Dev Services: a PostgreSQL container starts automatically (
 
 ## Architecture
 
-BCE (Boundary/Control/Entity), organized feature-first under `com.dearrudam`. Each business capability is a top-level package split into three layers:
-
-- `user` — speaker/coordinator accounts
-- `event` — event registration and management
-- `cfp` — call for papers lifecycle
-- `draft` — speaker-owned talk drafts
-- `proposal` — talk proposal submission and triage
+BCE (Boundary/Control/Entity), organized feature-first under `com.dearrudam`. Each business capability is a top-level package split into three layers.
 
 Each feature package contains:
 
@@ -40,12 +34,8 @@ Dependencies point inward: `boundary → control → entity`. The entity layer n
 
 ```text
 src/main/java/com/dearrudam/
-  user/       boundary/ · control/ · entity/
-  event/      boundary/ · control/ · entity/
-  cfp/        boundary/ · control/ · entity/
-  draft/      boundary/ · control/ · entity/
-  proposal/   boundary/ · control/ · entity/
-  shared/     cross-cutting concerns
+  <bc>/        boundary/ · control/ · entity/
+  shared/      cross-cutting concerns
 ```
 
 Tests mirror the BCE package structure under `src/test/java`.
@@ -81,7 +71,6 @@ Architecture layout:
 - base package: `com.dearrudam`
 - capability package pattern: `com.dearrudam.<capability>` — the spec lives in the component root `package-info.java`
 - layer packages: `boundary`, `control`, `entity`; layer-level `package-info.java` files are plain package docs, not specs
-- declared capabilities: `user`, `event`, `cfp`, `draft`, `proposal`, `evaluation`
 - exceptions: `com.dearrudam.shared` is cross-cutting infrastructure, not a capability — no spec
 - test package mirrors main package: true
 

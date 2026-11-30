@@ -1,5 +1,6 @@
 package com.dearrudam.shared;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ElementKind;
@@ -8,6 +9,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.stream.StreamSupport;
 
@@ -27,10 +29,24 @@ public class ConstraintViolationExceptionMapper implements ExceptionMapper<Const
     }
 
     static String fieldName(ConstraintViolation<?> violation) {
-        return StreamSupport.stream(violation.getPropertyPath().spliterator(), false)
+        var field = StreamSupport.stream(violation.getPropertyPath().spliterator(), false)
                 .filter(node -> node.getKind() == ElementKind.PROPERTY)
                 .map(Path.Node::getName)
                 .reduce((first, last) -> last)
                 .orElse("request");
+        return externalFieldName(violation.getLeafBean(), field);
+    }
+
+    static String externalFieldName(Object leafBean, String field) {
+        if (leafBean == null || "request".equals(field)) {
+            return field;
+        }
+        return Arrays.stream(leafBean.getClass().getDeclaredFields())
+                .filter(candidate -> candidate.getName().equals(field))
+                .map(candidate -> candidate.getAnnotation(JsonProperty.class))
+                .filter(annotation -> annotation != null && !annotation.value().isBlank())
+                .map(JsonProperty::value)
+                .findFirst()
+                .orElse(field);
     }
 }

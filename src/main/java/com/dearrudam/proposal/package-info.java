@@ -11,12 +11,13 @@
 /// ## Requirements
 ///
 /// ### R1 Create a proposal
-/// - R1.1 — When a speaker submits an existing `eventId`, a non-blank title of at most 255 characters, a non-blank abstract, a level of `BEGINNER`, `INTERMEDIATE`, or `ADVANCED`, and an integer duration of at least 1 minute for an event whose CFP is open, the capability shall store it as `SUBMITTED` and respond as created (201) with the proposal representation.
+/// - R1.1 — When a speaker submits an existing `eventId`, a non-blank title of at most 255 characters, a non-blank abstract, a level of `BEGINNER`, `INTERMEDIATE`, or `ADVANCED`, and an integer duration of at least 1 minute for an event whose CFP is open and whose submission deadline has not passed, the capability shall store it as `SUBMITTED` and respond as created (201) with the proposal representation.
 /// - R1.2 — If the submission requests a draft copy with `saveAsDraft` true, then the capability shall also keep a draft with the same title, abstract, level, and duration for the speaker, and the proposal representation shall include the copied draft identity as `draftId`.
 /// - R1.3 — If the event does not exist, then the capability shall respond that the event was not found (404); if the event has no CFP, then the capability shall respond that the CFP was not found (404); if the CFP is not open, then the capability shall reject the submission as a conflict (409).
 /// - R1.4 — If `eventId` is missing, the title is missing, blank, or longer than 255 characters, the abstract is missing or blank, the level is missing or outside `BEGINNER`, `INTERMEDIATE`, and `ADVANCED`, or the duration is missing, non-integer, or less than 1 minute, then the capability shall reject the input as a validation error identifying the offending field (400).
 /// - R1.5 — If the caller is not an authenticated speaker, then the capability shall reject the request.
 /// - R1.6 — If `saveAsDraft` is omitted or false, then the capability shall not keep a draft copy.
+/// - R1.7 — If a submission arrives after the CFP's submission deadline, then the capability shall reject it as a conflict (409), even while the CFP is open.
 ///
 /// ### R2 List my proposals
 /// - R2.1 — When the caller's proposals are listed, the capability shall return the requested page containing only the caller's proposals using the proposal representation (200).

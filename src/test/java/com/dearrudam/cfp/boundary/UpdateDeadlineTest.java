@@ -93,7 +93,8 @@ class UpdateDeadlineTest {
         var token = tokenFor(owner.email, Role.COORDINATOR);
         var afterEventStart = CfpTestFixture.EVENT_START.plusSeconds(1).toString();
         var invalidBodies = List.of("{}", deadlineJson(null), deadlineJson("not-an-instant"), deadlineJson(""),
-                deadlineJson(1234), deadlineJson(List.of()), deadlineJson(afterEventStart));
+                deadlineJson(1234), deadlineJson(List.of()), deadlineJson(afterEventStart),
+                deadlineJson(NEW_DEADLINE.toString()) + "{}");
 
         for (var body : invalidBodies) {
             var response = putJson(cfpPath(event.id), body, token);

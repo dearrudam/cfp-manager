@@ -2,6 +2,7 @@ package com.dearrudam.cfp.boundary;
 
 import com.dearrudam.cfp.control.InvalidCfpInputException;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -17,7 +18,7 @@ class CfpRequestBodies {
             return null;
         }
         try {
-            return mapper.readValue(body, type);
+            return mapper.readerFor(type).with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readValue(body);
         } catch (JsonProcessingException _) {
             throw new InvalidCfpInputException(SubmissionDeadlines.FIELD, "request body must be valid JSON");
         }

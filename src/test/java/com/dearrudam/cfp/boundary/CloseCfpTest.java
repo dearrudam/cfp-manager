@@ -84,7 +84,9 @@ class CloseCfpTest {
         var afterClosing = Instant.now();
         assertThat(response.statusCode()).isEqualTo(200);
         var body = jsonTree(response);
-        assertThat(body.size()).isEqualTo(5);
+        assertThat(body.size()).isEqualTo(7);
+        assertThat(body.get("submissionDeadline").asText()).isEqualTo(CfpTestFixture.EVENT_START.toString());
+        assertThat(body.get("acceptingSubmissions").asBoolean()).isFalse();
         assertThat(body.get("id").asText()).isEqualTo(cfp.id.toString());
         assertThat(body.get("eventId").asText()).isEqualTo(event.id.toString());
         assertThat(body.get("status").asText()).isEqualTo("CLOSED");

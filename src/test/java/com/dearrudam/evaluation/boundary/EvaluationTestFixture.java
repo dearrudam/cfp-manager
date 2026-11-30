@@ -76,6 +76,7 @@ public class EvaluationTestFixture {
         cfp.id = UUID.randomUUID();
         cfp.event = event;
         cfp.status = CfpStatus.OPEN;
+        cfp.submissionDeadline = event.startAt;
         cfps.persist(cfp);
         return cfp;
     }

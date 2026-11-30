@@ -46,6 +46,12 @@ interface CfpApi {
         return json(fields);
     }
 
+    static String deadlineJson(Object submissionDeadline) {
+        var fields = new LinkedHashMap<String, Object>();
+        fields.put("submissionDeadline", submissionDeadline);
+        return json(fields);
+    }
+
     static String json(Object value) {
         try {
             return MAPPER.writeValueAsString(value);
@@ -84,6 +90,22 @@ interface CfpApi {
             request.header("Authorization", bearer(token));
         }
         return request.when().post(path);
+    }
+
+    static Response putJson(String path, String body, String token) {
+        var request = given().contentType(ContentType.JSON).body(body);
+        if (token != null) {
+            request.header("Authorization", bearer(token));
+        }
+        return request.when().put(path);
+    }
+
+    static Response put(String path, String token) {
+        var request = given();
+        if (token != null) {
+            request.header("Authorization", bearer(token));
+        }
+        return request.when().put(path);
     }
 
     static Response get(String path) {

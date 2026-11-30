@@ -96,10 +96,16 @@ public class CfpTestFixture {
 
     @Transactional
     public Cfp createCfp(Event event, CfpStatus status, Instant openedAt, Instant closedAt) {
+        return createCfp(event, status, openedAt, closedAt, EVENT_START);
+    }
+
+    @Transactional
+    public Cfp createCfp(Event event, CfpStatus status, Instant openedAt, Instant closedAt, Instant submissionDeadline) {
         var cfp = new Cfp();
         cfp.id = UUID.randomUUID();
         cfp.event = events.findByIdOptional(event.id).orElseThrow();
         cfp.status = status;
+        cfp.submissionDeadline = submissionDeadline;
         cfp.openedAt = openedAt;
         cfp.closedAt = closedAt;
         cfps.persist(cfp);

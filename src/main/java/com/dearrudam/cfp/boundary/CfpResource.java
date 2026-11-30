@@ -4,17 +4,24 @@ import static com.dearrudam.cfp.CfpRequirement.Rn.R1_1;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R1_2;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R1_3;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R1_4;
+import static com.dearrudam.cfp.CfpRequirement.Rn.R1_5;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R2_1;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R2_2;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R2_3;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R2_4;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R2_5;
+import static com.dearrudam.cfp.CfpRequirement.Rn.R2_6;
+import static com.dearrudam.cfp.CfpRequirement.Rn.R2_7;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R3_1;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R3_2;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R3_3;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R3_4;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R3_5;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R3_6;
+import static com.dearrudam.cfp.CfpRequirement.Rn.R3_7;
+import static com.dearrudam.cfp.CfpRequirement.Rn.R3_8;
+import static com.dearrudam.cfp.CfpRequirement.Rn.R3_9;
+import static com.dearrudam.cfp.CfpRequirement.Rn.R3_10;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R4_1;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R4_2;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R4_3;
@@ -36,6 +43,11 @@ import static com.dearrudam.cfp.CfpRequirement.Rn.R7_3;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R7_4;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R7_5;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R7_6;
+import static com.dearrudam.cfp.CfpRequirement.Rn.R8_1;
+import static com.dearrudam.cfp.CfpRequirement.Rn.R8_2;
+import static com.dearrudam.cfp.CfpRequirement.Rn.R8_3;
+import static com.dearrudam.cfp.CfpRequirement.Rn.R8_4;
+import static com.dearrudam.cfp.CfpRequirement.Rn.R8_5;
 
 import com.dearrudam.cfp.CfpRequirement;
 import com.dearrudam.cfp.control.CfpCommittee;
@@ -48,6 +60,7 @@ import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -68,19 +81,24 @@ public class CfpResource {
     CfpCommittee committee;
 
     @Inject
+    CfpRequestBodies bodies;
+
+    @Inject
     JsonWebToken jwt;
 
     @GET
-    @CfpRequirement({ R1_1, R1_2, R1_3, R1_4 })
+    @CfpRequirement({ R1_1, R1_2, R1_3, R1_4, R1_5 })
     public CfpResponse getCfp(@PathParam("eventId") UUID eventId) {
         return CfpRepresentationMapper.cfp(lifecycle.byEventId(eventId));
     }
 
     @POST
+    @Consumes(MediaType.WILDCARD)
     @Authenticated
-    @CfpRequirement({ R2_1, R2_2, R2_3, R2_4, R2_5 })
-    public Response createCfp(@PathParam("eventId") UUID eventId) {
-        var cfp = lifecycle.create(jwt.getName(), eventId);
+    @CfpRequirement({ R2_1, R2_2, R2_3, R2_4, R2_5, R2_6, R2_7 })
+    public Response createCfp(@PathParam("eventId") UUID eventId, String body) {
+        var request = bodies.read(body, CfpCreateRequest.class);
+        var cfp = lifecycle.create(jwt.getName(), eventId, CfpCreateRequest.deadlineOf(request));
         return Response.status(Response.Status.CREATED)
                 .entity(CfpRepresentationMapper.cfp(cfp))
                 .build();
@@ -88,10 +106,12 @@ public class CfpResource {
 
     @POST
     @Path("/open")
+    @Consumes(MediaType.WILDCARD)
     @Authenticated
-    @CfpRequirement({ R3_1, R3_2, R3_3, R3_4, R3_5, R3_6 })
-    public CfpResponse openCfp(@PathParam("eventId") UUID eventId) {
-        return CfpRepresentationMapper.cfp(lifecycle.open(jwt.getName(), eventId));
+    @CfpRequirement({ R3_1, R3_2, R3_3, R3_4, R3_5, R3_6, R3_7, R3_8, R3_9, R3_10 })
+    public CfpResponse openCfp(@PathParam("eventId") UUID eventId, String body) {
+        var request = bodies.read(body, CfpOpenRequest.class);
+        return CfpRepresentationMapper.cfp(lifecycle.open(jwt.getName(), eventId, CfpOpenRequest.deadlineOf(request)));
     }
 
     @POST
@@ -100,6 +120,16 @@ public class CfpResource {
     @CfpRequirement({ R4_1, R4_2, R4_3, R4_4, R4_5 })
     public CfpResponse closeCfp(@PathParam("eventId") UUID eventId) {
         return CfpRepresentationMapper.cfp(lifecycle.close(jwt.getName(), eventId));
+    }
+
+    @PUT
+    @Consumes(MediaType.WILDCARD)
+    @Authenticated
+    @CfpRequirement({ R8_1, R8_2, R8_3, R8_4, R8_5 })
+    public CfpResponse updateDeadline(@PathParam("eventId") UUID eventId, String body) {
+        var request = bodies.read(body, CfpUpdateRequest.class);
+        return CfpRepresentationMapper.cfp(
+                lifecycle.updateDeadline(jwt.getName(), eventId, CfpUpdateRequest.deadlineOf(request)));
     }
 
     @GET

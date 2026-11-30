@@ -6,6 +6,7 @@ import static com.dearrudam.proposal.ProposalRequirement.Rn.R1_3;
 import static com.dearrudam.proposal.ProposalRequirement.Rn.R1_4;
 import static com.dearrudam.proposal.ProposalRequirement.Rn.R1_5;
 import static com.dearrudam.proposal.ProposalRequirement.Rn.R1_6;
+import static com.dearrudam.proposal.ProposalRequirement.Rn.R1_7;
 import static com.dearrudam.proposal.ProposalRequirement.Rn.R2_1;
 import static com.dearrudam.proposal.ProposalRequirement.Rn.R2_2;
 import static com.dearrudam.proposal.ProposalRequirement.Rn.R2_3;
@@ -65,7 +66,7 @@ public class ProposalResource {
 
     @POST
     @RolesAllowed("SPEAKER")
-    @ProposalRequirement({ R1_1, R1_2, R1_3, R1_4, R1_5, R1_6, R6_1, R6_2 })
+    @ProposalRequirement({ R1_1, R1_2, R1_3, R1_4, R1_5, R1_6, R1_7, R6_1, R6_2 })
     public Response createProposal(@Valid @NotNull ProposalCreateRequest request) {
         var proposal = proposals.create(jwt.getName(), request.toInput());
         return Response.status(Response.Status.CREATED)

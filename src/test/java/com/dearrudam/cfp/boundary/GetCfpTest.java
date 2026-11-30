@@ -4,6 +4,7 @@ import static com.dearrudam.cfp.CfpRequirement.Rn.R1_1;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R1_2;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R1_3;
 import static com.dearrudam.cfp.CfpRequirement.Rn.R1_4;
+import static com.dearrudam.cfp.CfpRequirement.Rn.R1_5;
 import static com.dearrudam.cfp.boundary.CfpApi.cfpPath;
 import static com.dearrudam.cfp.boundary.CfpApi.get;
 import static com.dearrudam.cfp.boundary.CfpApi.jsonTree;
@@ -15,6 +16,7 @@ import com.dearrudam.cfp.entity.CfpStatus;
 import com.dearrudam.user.entity.Role;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -48,12 +50,13 @@ class GetCfpTest {
             case R1_2 -> respondsNotFoundForMissingEventOrCfp();
             case R1_3 -> servesCfpReadWithoutAuthentication();
             case R1_4 -> representsStatusExactly();
+            case R1_5 -> representsAcceptingSubmissions();
             default -> throw new IllegalArgumentException("Unexpected requirement: " + requirement);
         }
     }
 
     static Stream<Arguments> requirements() {
-        return Stream.of(arguments(R1_1), arguments(R1_2), arguments(R1_3), arguments(R1_4));
+        return Stream.of(arguments(R1_1), arguments(R1_2), arguments(R1_3), arguments(R1_4), arguments(R1_5));
     }
 
     void returnsCfpRepresentation() {
@@ -67,7 +70,9 @@ class GetCfpTest {
 
         assertThat(response.statusCode()).isEqualTo(200);
         var body = jsonTree(response);
-        assertThat(body.size()).isEqualTo(5);
+        assertThat(body.size()).isEqualTo(7);
+        assertThat(body.get("submissionDeadline").asText()).isEqualTo(CfpTestFixture.EVENT_START.toString());
+        assertThat(body.get("acceptingSubmissions").asBoolean()).isFalse();
         assertThat(body.get("id").asText()).isEqualTo(cfp.id.toString());
         assertThat(body.get("eventId").asText()).isEqualTo(event.id.toString());
         assertThat(body.get("status").asText()).isEqualTo("CLOSED");
@@ -115,5 +120,27 @@ class GetCfpTest {
         assertThat(open.statusCode()).isEqualTo(200);
         assertThat(jsonTree(closed).get("status").asText()).isEqualTo("CLOSED");
         assertThat(jsonTree(open).get("status").asText()).isEqualTo("OPEN");
+    }
+
+    void representsAcceptingSubmissions() {
+        var owner = fixture.createUser("Accepting Owner", "accepting-owner@example.com", Role.COORDINATOR);
+        var openedAt = Instant.parse("2026-01-10T10:00:00Z");
+        var future = Instant.now().plus(Duration.ofDays(1));
+        var past = Instant.now().minus(Duration.ofDays(1));
+        var openBeforeDeadline = fixture.createEvent("Open Before Deadline", owner);
+        var openAfterDeadline = fixture.createEvent("Open After Deadline", owner);
+        var closedBeforeDeadline = fixture.createEvent("Closed Before Deadline", owner);
+        fixture.createCfp(openBeforeDeadline, CfpStatus.OPEN, openedAt, null, future);
+        fixture.createCfp(openAfterDeadline, CfpStatus.OPEN, openedAt, null, past);
+        fixture.createCfp(closedBeforeDeadline, CfpStatus.CLOSED, null, null, future);
+
+        var accepting = jsonTree(get(cfpPath(openBeforeDeadline.id)));
+        var expired = jsonTree(get(cfpPath(openAfterDeadline.id)));
+        var closed = jsonTree(get(cfpPath(closedBeforeDeadline.id)));
+
+        assertThat(accepting.get("acceptingSubmissions").asBoolean()).isTrue();
+        assertThat(expired.get("status").asText()).isEqualTo("OPEN");
+        assertThat(expired.get("acceptingSubmissions").asBoolean()).isFalse();
+        assertThat(closed.get("acceptingSubmissions").asBoolean()).isFalse();
     }
 }

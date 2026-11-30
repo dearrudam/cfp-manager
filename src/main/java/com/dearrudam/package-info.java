@@ -30,6 +30,7 @@
 /// - Coordinator — a user who owns events and manages their calls for papers.
 /// - Event — a tech event that can host one call for papers.
 /// - Call for papers — the submission window of an event.
+/// - Submission deadline — the latest instant at which a call for papers accepts proposals, never after the event's start.
 /// - Draft — a speaker-owned working copy of a talk.
 /// - Proposal — a talk submitted to a call for papers.
 /// - Committee member — a user allowed to evaluate proposals for a call for papers.
@@ -38,6 +39,7 @@
 /// ## Decisions
 /// - D1 — Capability specs include their HTTP bindings. _(why: makes each spec sufficient for implementation; rejected: hand-maintained OpenAPI as a separate source of truth)_
 /// - D2 — Public API versioning uses major versions in the URL path. _(why: visible, simple, and cache-friendly; rejected: media-type versioning, header-only versioning)_
+/// - D3 — CFP closing is always owner-initiated; the submission deadline gates submissions but never triggers an automatic close, and reads never derive a CFP's status from its deadline. _(why: keeps the system purely reactive with no scheduler infrastructure, the evaluation transition a single auditable event, and a single source of truth for lifecycle state; rejected: scheduler-based automatic closing, lazily derived status)_
 ///
 /// ## Stack
 /// - quarkus · base package `com.dearrudam`

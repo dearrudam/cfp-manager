@@ -7,6 +7,8 @@ public record CfpResponse(
         UUID id,
         UUID eventId,
         String status,
+        Instant submissionDeadline,
+        boolean acceptingSubmissions,
         Instant openedAt,
         Instant closedAt) {
 }

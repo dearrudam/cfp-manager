@@ -10,10 +10,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.DynamicUpdate;
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
+@DynamicUpdate
 @Table(name = "cfps")
 public class Cfp extends PanacheEntityBase {
 
@@ -28,9 +30,20 @@ public class Cfp extends PanacheEntityBase {
     @Column(nullable = false, length = 20)
     public CfpStatus status;
 
+    @Column(name = "submission_deadline", nullable = false)
+    public Instant submissionDeadline;
+
     @Column(name = "opened_at")
     public Instant openedAt;
 
     @Column(name = "closed_at")
     public Instant closedAt;
+
+    public boolean deadlinePassedAt(Instant instant) {
+        return instant.isAfter(submissionDeadline);
+    }
+
+    public boolean acceptsSubmissionsAt(Instant instant) {
+        return status == CfpStatus.OPEN && !deadlinePassedAt(instant);
+    }
 }

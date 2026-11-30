@@ -49,6 +49,10 @@ public class Proposals {
         var event = events.findByIdOptional(input.eventId()).orElseThrow(EventNotFoundException::new);
         var cfp = cfps.findByEventId(event.id).orElseThrow(CfpNotFoundException::new);
         requireOpen(cfp);
+        var now = Instant.now();
+        if (cfp.deadlinePassedAt(now)) {
+            throw new ProposalConflictException("submission deadline passed");
+        }
         var draft = input.saveAsDraft() ? copyAsDraft(owner, input) : null;
         var proposal = new Proposal();
         proposal.id = UUID.randomUUID();
@@ -60,7 +64,7 @@ public class Proposals {
         proposal.level = input.level();
         proposal.durationMinutes = input.durationMinutes();
         proposal.status = ProposalStatus.SUBMITTED;
-        proposal.createdAt = Instant.now();
+        proposal.createdAt = now;
         proposals.persist(proposal);
         return view(proposal);
     }

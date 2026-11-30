@@ -6,6 +6,7 @@ import static com.dearrudam.proposal.ProposalRequirement.Rn.R1_3;
 import static com.dearrudam.proposal.ProposalRequirement.Rn.R1_4;
 import static com.dearrudam.proposal.ProposalRequirement.Rn.R1_5;
 import static com.dearrudam.proposal.ProposalRequirement.Rn.R1_6;
+import static com.dearrudam.proposal.ProposalRequirement.Rn.R1_7;
 import static com.dearrudam.proposal.boundary.ProposalApi.PROPOSALS;
 import static com.dearrudam.proposal.boundary.ProposalApi.json;
 import static com.dearrudam.proposal.boundary.ProposalApi.jsonTree;
@@ -20,6 +21,8 @@ import com.dearrudam.proposal.entity.ProposalStatus;
 import com.dearrudam.user.entity.Role;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,13 +60,14 @@ class CreateProposalTest {
             case R1_4 -> rejectsInvalidInputByField();
             case R1_5 -> rejectsCallersWhoAreNotAuthenticatedSpeakers();
             case R1_6 -> doesNotCopyDraftWhenSaveAsDraftIsOmittedOrFalse();
+            case R1_7 -> rejectsSubmissionAfterDeadline();
             default -> throw new IllegalArgumentException("Unexpected requirement: " + requirement);
         }
     }
 
     static Stream<Arguments> requirements() {
         return Stream.of(arguments(R1_1), arguments(R1_2), arguments(R1_3), arguments(R1_4), arguments(R1_5),
-                arguments(R1_6));
+                arguments(R1_6), arguments(R1_7));
     }
 
     void createsSubmittedProposal() {
@@ -214,6 +218,19 @@ class CreateProposalTest {
         assertThat(jsonTree(omitted).has("draftId")).isFalse();
         assertThat(jsonTree(explicitFalse).has("draftId")).isFalse();
         assertThat(fixture.countDrafts()).isZero();
+    }
+
+    void rejectsSubmissionAfterDeadline() {
+        var coordinator = fixture.createUser("Deadline Coordinator", "deadline-coordinator@example.com", Role.COORDINATOR);
+        var speaker = fixture.createUser("Deadline Speaker", "deadline-speaker@example.com", Role.SPEAKER);
+        var event = fixture.createEvent(coordinator);
+        fixture.createCfp(event, CfpStatus.OPEN, Instant.now().minus(Duration.ofMinutes(1)));
+
+        var response = postJson(PROPOSALS, json(validPayload(event.id)), tokenFor(speaker.email, Role.SPEAKER));
+
+        assertThat(response.statusCode()).isEqualTo(409);
+        assertThat(jsonTree(response).get("error").asText()).isEqualTo("submission deadline passed");
+        assertThat(fixture.countProposals()).isZero();
     }
 
     Map<String, Object> validPayload(UUID eventId) {

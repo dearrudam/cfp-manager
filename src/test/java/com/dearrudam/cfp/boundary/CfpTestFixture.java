@@ -7,6 +7,11 @@ import com.dearrudam.cfp.entity.CfpRepository;
 import com.dearrudam.cfp.entity.CfpStatus;
 import com.dearrudam.event.entity.Event;
 import com.dearrudam.event.entity.EventRepository;
+import com.dearrudam.proposal.entity.Proposal;
+import com.dearrudam.proposal.entity.ProposalRepository;
+import com.dearrudam.proposal.entity.ProposalSpeakerRepository;
+import com.dearrudam.proposal.entity.ProposalStatus;
+import com.dearrudam.proposal.entity.TalkLevel;
 import com.dearrudam.user.entity.Role;
 import com.dearrudam.user.entity.User;
 import com.dearrudam.user.entity.UserRepository;
@@ -27,6 +32,12 @@ public class CfpTestFixture {
     static final Instant EVENT_END = Instant.parse("2027-04-10T12:00:00Z");
 
     @Inject
+    ProposalSpeakerRepository proposalSpeakers;
+
+    @Inject
+    ProposalRepository proposals;
+
+    @Inject
     CfpRepository cfps;
 
     @Inject
@@ -40,6 +51,8 @@ public class CfpTestFixture {
 
     @Transactional
     public void reset() {
+        proposalSpeakers.deleteAll();
+        proposals.deleteAll();
         members.deleteAll();
         cfps.deleteAll();
         events.deleteAll();
@@ -101,6 +114,26 @@ public class CfpTestFixture {
         member.user = users.findByIdOptional(user.id).orElseThrow();
         members.persist(member);
         return member;
+    }
+
+    @Transactional
+    public Proposal createProposal(User owner, Cfp cfp, String title, ProposalStatus status) {
+        var proposal = new Proposal();
+        proposal.id = UUID.randomUUID();
+        proposal.cfp = cfps.findByIdOptional(cfp.id).orElseThrow();
+        proposal.owner = users.findByIdOptional(owner.id).orElseThrow();
+        proposal.title = title;
+        proposal.abstractText = title + " abstract";
+        proposal.level = TalkLevel.INTERMEDIATE;
+        proposal.durationMinutes = 45;
+        proposal.status = status;
+        proposal.createdAt = Instant.now();
+        proposals.persist(proposal);
+        return proposal;
+    }
+
+    public Optional<Proposal> findProposal(UUID id) {
+        return proposals.findByIdOptional(id);
     }
 
     public Optional<Cfp> findCfp(UUID id) {

@@ -4,6 +4,7 @@ import com.dearrudam.cfp.entity.Cfp;
 import com.dearrudam.cfp.entity.CfpCommitteeMemberRepository;
 import com.dearrudam.cfp.entity.CfpRepository;
 import com.dearrudam.cfp.entity.CfpStatus;
+import com.dearrudam.proposal.control.ProposalEvaluationTransition;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -21,6 +22,9 @@ public class CfpLifecycle {
 
     @Inject
     CfpAccess access;
+
+    @Inject
+    ProposalEvaluationTransition proposalEvaluation;
 
     public Cfp byEventId(UUID eventId) {
         return access.cfpByEventId(eventId);
@@ -64,6 +68,7 @@ public class CfpLifecycle {
         }
         cfp.status = CfpStatus.CLOSED;
         cfp.closedAt = Instant.now();
+        proposalEvaluation.moveSubmittedToEvaluation(cfp.id);
         return cfp;
     }
 }

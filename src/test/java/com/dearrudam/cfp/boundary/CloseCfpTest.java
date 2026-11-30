@@ -14,6 +14,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import com.dearrudam.cfp.CfpRequirement.Rn;
 import com.dearrudam.cfp.entity.CfpStatus;
+import com.dearrudam.proposal.entity.ProposalStatus;
 import com.dearrudam.user.entity.Role;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
@@ -65,8 +66,17 @@ class CloseCfpTest {
 
     void closesOpenCfp() {
         var owner = fixture.createUser("Close Owner", "close-owner@example.com", Role.COORDINATOR);
+        var speaker = fixture.createUser("Close Speaker", "close-speaker@example.com", Role.SPEAKER);
         var event = fixture.createEvent(owner);
         var cfp = fixture.createCfp(event, CfpStatus.OPEN, OPENED_AT, null);
+        var firstSubmitted = fixture.createProposal(speaker, cfp, "First Submitted", ProposalStatus.SUBMITTED);
+        var secondSubmitted = fixture.createProposal(speaker, cfp, "Second Submitted", ProposalStatus.SUBMITTED);
+        var alreadyEval = fixture.createProposal(speaker, cfp, "Already Eval", ProposalStatus.EVAL);
+        var approved = fixture.createProposal(speaker, cfp, "Approved", ProposalStatus.APPROVED);
+        var rejected = fixture.createProposal(speaker, cfp, "Rejected", ProposalStatus.REJECTED);
+        var otherEvent = fixture.createEvent(owner);
+        var otherCfp = fixture.createCfp(otherEvent, CfpStatus.OPEN, OPENED_AT, null);
+        var otherSubmitted = fixture.createProposal(speaker, otherCfp, "Other Submitted", ProposalStatus.SUBMITTED);
         var beforeClosing = Instant.now();
 
         var response = post(closePath(event.id), tokenFor(owner.email, Role.COORDINATOR));
@@ -86,6 +96,12 @@ class CloseCfpTest {
         assertThat(persisted.status).isEqualTo(CfpStatus.CLOSED);
         assertThat(persisted.openedAt).isEqualTo(OPENED_AT);
         assertThat(persisted.closedAt).isNotNull();
+        assertThat(fixture.findProposal(firstSubmitted.id).orElseThrow().status).isEqualTo(ProposalStatus.EVAL);
+        assertThat(fixture.findProposal(secondSubmitted.id).orElseThrow().status).isEqualTo(ProposalStatus.EVAL);
+        assertThat(fixture.findProposal(alreadyEval.id).orElseThrow().status).isEqualTo(ProposalStatus.EVAL);
+        assertThat(fixture.findProposal(approved.id).orElseThrow().status).isEqualTo(ProposalStatus.APPROVED);
+        assertThat(fixture.findProposal(rejected.id).orElseThrow().status).isEqualTo(ProposalStatus.REJECTED);
+        assertThat(fixture.findProposal(otherSubmitted.id).orElseThrow().status).isEqualTo(ProposalStatus.SUBMITTED);
     }
 
     void rejectsAlreadyClosedCfp() {
